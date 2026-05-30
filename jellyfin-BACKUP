@@ -1,0 +1,22 @@
+#!/bin/bash
+#Script que realiza una copia de seguridad de los datos y configuraciones de Jellyfin. Util antes de actualizar a una nueva version.
+#https://github.com/artecnico
+
+#Debian/Ubuntu guardan los datos de Jellyfin en /var/lib/jellyfin y la configuracion en /etc/jellyfin (ambos se definen en /etc/default/jellyfin)
+BACKUP_DIRS=("/var/lib/jellyfin" "/etc/jellyfin")
+
+DEST_DIR="/home"
+
+time=`date +"%Y-%m-%d %T"`
+echo $time - Parando el Servicio Jellyfin...
+systemctl stop jellyfin
+
+time=`date +"%Y-%m-%d %T"`
+echo $time - Comprimiendo los directorios de Jellyfin /etc/jellyfin y /var/lib/jellyfin...
+# Excluimos el directorio METADATA porque las fotos ocupan mucho espacio y son faciles de recuperar haciendo un reescaneo completo
+/usr/bin/tar -czf $DEST_DIR/jellyfin-BACKUP.tgz ${BACKUP_DIRS[@]}
+
+time=`date +"%Y-%m-%d %T"`
+echo $time - Copia de seguridad finalizada y guardada en $DEST_DIR. Ahora ya se puede actualizar Jellyfin.
+echo Recuerda que al actualizar el servicio Jellyfin se rehabilita de nuevo su inicio automatico.
+echo Para deshabilitarlo ejecuta systemctl disable jellyfin.service.
